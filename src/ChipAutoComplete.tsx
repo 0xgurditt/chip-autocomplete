@@ -9,9 +9,27 @@ const ChipAutoComplete: FC<ChipAutoCompleteProps> = ({ tags }) => {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
 
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
+  const handleInputChange = (
+    event:
+      | React.KeyboardEvent<HTMLInputElement>
+      | React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const value = (event.target as HTMLInputElement).value;
     setInput(value);
+    if (event.key === "Enter") {
+      setSelectedTags([...selectedTags, event.target.value]);
+      return;
+    }
+
+    // console.log(event.key)
+    if (event.key === "Backspace") {
+      if (event.target.value === "" && selectedTags.length >= 1) {
+        const tempTags = [...selectedTags];
+        tempTags.pop();
+        setSelectedTags(tempTags);
+      }
+    }
+
     const matchingTags = tags.filter(
       (tag) =>
         tag.toLowerCase().includes(value.toLowerCase()) &&
@@ -51,10 +69,19 @@ const ChipAutoComplete: FC<ChipAutoCompleteProps> = ({ tags }) => {
               type="text"
               value={input}
               onChange={handleInputChange}
+              onKeyDown={handleInputChange}
               className="flex-grow p-2 border-none focus:outline-none bg-transparent"
               placeholder="Add your skills!"
             />
           </div>
+        </div>
+        <div className="bg-white w-fit px-3 py-2 border rounded-xl">
+          <button
+            disabled={selectedTags.length <= 2}
+            onClick={() => setSelectedTags([])}
+          >
+            Clear all
+          </button>
         </div>
       </div>
       <div className="border border-none rounded-3xl">
